@@ -16,11 +16,17 @@
 .zshrc.local
 starship.local.toml
 
-nvim/plugin/packer_compiled.lua
-nvim/.netrwhist
+config/nvim/plugin/packer_compiled.lua
+config/nvim/.netrwhist
 
-fastfetch/cache/
-fastfetch/*.log
+config/fastfetch/cache/
+config/fastfetch/*.log
+
+config/zsh/.zsh_history
+config/zsh/.zcompdump*
+
+__pycache__/
+*.pyc
 
 *.log
 
