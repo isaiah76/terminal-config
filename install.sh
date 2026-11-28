@@ -8,7 +8,7 @@ usage() {
   cat <<EOF
 Usage: $(basename "$0") [-n|--dry-run] [-c|--check] [-h|--help]
 
-Symlink config/*, config-files/*/*, and home/* entries into XDG config and \$HOME.
+Symlink config/* and home/* entries into XDG config and \$HOME.
 Existing non-matching targets are backed up before linking.
 EOF
 }
@@ -97,27 +97,32 @@ link_entry() {
   linked_count=$((linked_count + 1))
 }
 
+# Apps whose files inside config/<app>/ are symlinked individually (leaving runtime state untouched)
+is_file_linked_app() {
+  case "$1" in
+    btop|cava|cmus|mpd) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 shopt -s dotglob nullglob
 
-# 1. Directory symlinks: config/* -> ~/.config/<name>
+# 1. XDG config symlinks: config/* -> ~/.config/<name> (or per-file for stateful apps)
 for src in "$REPO_DIR/config"/*; do
   [ -e "$src" ] || continue
   name="$(basename "$src")"
-  link_entry "$src" "$CONFIG_DIR/$name" "config/$name"
+  if is_file_linked_app "$name" && [ -d "$src" ]; then
+    for file_src in "$src"/*; do
+      [ -e "$file_src" ] || continue
+      file="$(basename "$file_src")"
+      link_entry "$file_src" "$CONFIG_DIR/$name/$file" "config/$name/$file"
+    done
+  else
+    link_entry "$src" "$CONFIG_DIR/$name" "config/$name"
+  fi
 done
 
-# 2. File symlinks: config-files/<app>/<file> -> ~/.config/<app>/<file>
-for app_dir in "$REPO_DIR/config-files"/*; do
-  [ -d "$app_dir" ] || continue
-  app="$(basename "$app_dir")"
-  for src in "$app_dir"/*; do
-    [ -e "$src" ] || continue
-    file="$(basename "$src")"
-    link_entry "$src" "$CONFIG_DIR/$app/$file" "config-files/$app/$file"
-  done
-done
-
-# 3. Home symlinks: home/* -> ~/<name>
+# 2. Home symlinks: home/* -> ~/<name>
 for src in "$REPO_DIR/home"/*; do
   [ -e "$src" ] || continue
   name="$(basename "$src")"
