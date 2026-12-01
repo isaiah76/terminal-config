@@ -5,8 +5,7 @@ return {
     dependencies = {
       "mason.nvim",
       "mason-lspconfig.nvim",
-      "stevearc/oil.nvim",
-      { "folke/trouble.nvim", cmd = "Trouble", opts = {} },
+      { "stevearc/oil.nvim", opts = {} },
     },
     config = function()
       require("kotlin").setup({
@@ -15,6 +14,12 @@ return {
         jvm_args = { "-Xmx4g" },
       })
     end,
+  },
+  {
+    "mason-org/mason.nvim",
+    opts = {
+      ensure_installed = { "ktlint" },
+    },
   },
   {
     "stevearc/conform.nvim",

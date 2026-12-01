@@ -8,13 +8,12 @@ return {
       flavour = "mocha", -- latte, frappe, macchiato, mocha
       transparent_background = true,
       integrations = {
-        telescope = true,
-        neotree = true,
+        snacks = true,
         native_lsp = { enabled = true },
       },
       float = {
         transparent = true,
-        solid = true,
+        solid = false,
       },
     },
   },

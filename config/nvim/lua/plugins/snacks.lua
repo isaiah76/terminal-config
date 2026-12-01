@@ -8,6 +8,7 @@ return {
         hidden = true,
         ignored = true,
       })
+      opts.words = { enabled = false }
     end,
   },
 }

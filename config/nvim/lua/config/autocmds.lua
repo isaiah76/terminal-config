@@ -7,17 +7,17 @@
 -- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
 -- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
 --
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-  pattern = "*.sql",
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "sql",
   callback = function()
-    vim.bo.filetype = "sql"
     vim.b.autoformat = false
   end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-  callback = function()
-    pcall(vim.treesitter.start)
+  pattern = { "markdown", "markdown.mdx" },
+  callback = function(ev)
+    vim.diagnostic.enable(false, { bufnr = ev.buf })
+    vim.opt_local.spell = false
   end,
 })
